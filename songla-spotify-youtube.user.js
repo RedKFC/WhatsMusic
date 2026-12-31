@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         耳熟能詳 (songla.codegi.org) 加上 Spotify / YouTube 連結
 // @namespace    https://github.com/RedKFC/WhatsMusic
-// @version      1.0.1
+// @version      1.0.2
 // @description  在「耳熟能詳」猜歌網站的每題揭曉畫面與最後「這局的歌」清單中，自動加上 Spotify 與 YouTube 完整歌曲連結（支援 Android 手機與電腦）。
 // @homepageURL  https://github.com/RedKFC/WhatsMusic
 // @updateURL    https://raw.githubusercontent.com/RedKFC/WhatsMusic/main/songla-spotify-youtube.user.js
@@ -88,13 +88,47 @@
     return picked.join(' ').replace(/[、，,]+/g, ' ').replace(/\s+/g, ' ').trim();
   }
 
+  /**
+   * 若文字中含有 < / ＜ / 〈（例如「頭文字D 動畫・歌曲〈around the world〉」），
+   * 捨棄該符號前方的文字，並移除括號本身以提升 Spotify / YouTube 搜尋準確度。
+   */
+  function stripBeforeAngle(text) {
+    let cleaned = text || '';
+    const match = cleaned.match(/[<＜〈]/);
+    if (match && match.index > 0) {
+      cleaned = cleaned.slice(match.index);
+    }
+    return cleaned.replace(/[<＜〈>＞〉]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
   function buildQuery(rawTitle, artist) {
     const title = (rawTitle || '')
       .replace(/^《|》$/g, '')
       .replace(/\s+/g, ' ')
       .trim();
-    if (!title) return '';
-    return artist ? `${title} ${artist}` : title;
+    const combined = [title, artist].filter(Boolean).join(' ');
+    return stripBeforeAngle(combined);
+  }
+
+  function extractRevealTitle() {
+    const srcEl = document.getElementById('rv-src');
+    if (srcEl && /[<＜〈]/.test(srcEl.textContent || '')) {
+      return srcEl.textContent;
+    }
+    const titleEl = document.getElementById('rv-title');
+    if (!titleEl) return '';
+    let text = '';
+    for (const node of titleEl.childNodes) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        text += node.textContent;
+      } else if (
+        node.nodeType === Node.ELEMENT_NODE &&
+        !node.classList.contains('rv-kind')
+      ) {
+        text += node.textContent;
+      }
+    }
+    return text;
   }
 
   function createLinksElement(query, includeLeadingDot) {
@@ -155,12 +189,12 @@
   }
 
   function enhanceInRoundReveal() {
-    const titleEl = document.getElementById('rv-title');
     const metaEl = document.getElementById('rv-meta');
-    if (!titleEl || !metaEl) return;
+    const rawTitle = extractRevealTitle();
+    if (!rawTitle || !metaEl) return;
 
     const artist = extractArtist(metaEl);
-    const query = buildQuery(titleEl.textContent, artist);
+    const query = buildQuery(rawTitle, artist);
     const hasExistingLink = Boolean(metaEl.querySelector(`a:not(.${WRAP_CLASS} a)`));
     upsertLinks(metaEl, query, hasExistingLink);
   }
