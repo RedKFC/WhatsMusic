@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>WhatsMusic · 耳熟能詳加 Spotify / YouTube 連結</title>
+  <meta name="description" content="為 songla.codegi.org（耳熟能詳）自動加上 Spotify 與 YouTube 完整歌曲連結，支援 Android 手機一鍵安裝或免安裝書籤。" />
+  <style>
+    :root {
+      --bg: #14100d;
+      --card: #221b16;
+      --card2: #2b221c;
+      --line: rgba(244, 234, 216, 0.12);
+      --line2: rgba(244, 234, 216, 0.24);
+      --cream: #f4ead8;
+      --muted: #a8977f;
+      --dim: #7c6d5c;
+      --gold: #f2c14e;
+      --sp: #1ed760;
+      --yt: #ff6b6b;
+      --accent: #ff5a3c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top right, #2a1d14 0%, var(--bg) 52%);
+      color: var(--cream);
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 24px 16px 56px;
+    }
+
+    header {
+      margin-bottom: 22px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--sp);
+      background: rgba(30, 215, 96, 0.12);
+      border: 1px solid rgba(30, 215, 96, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14.5px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 16px;
+      margin-bottom: 16px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.35;
+    }
+
+    .tag {
+      flex: none;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(242, 193, 78, 0.14);
+      color: var(--gold);
+      border: 1px solid rgba(242, 193, 78, 0.3);
+    }
+
+    .tag.alt {
+      background: rgba(244, 234, 216, 0.08);
+      color: var(--muted);
+      border-color: var(--line2);
+    }
+
+    .desc {
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn {
+      flex: 1 1 200px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-sp {
+      background: var(--sp);
+      color: #0b1b10;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-ghost {
+      background: var(--card2);
+      color: var(--cream);
+      border-color: var(--line2);
+    }
+
+    ol.steps {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 14px;
+      color: var(--cream);
+    }
+
+    ol.steps li {
+      margin-bottom: 8px;
+    }
+
+    ol.steps li:last-child {
+      margin-bottom: 0;
+    }
+
+    .tip {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(242, 193, 78, 0.08);
+      border: 1px solid rgba(242, 193, 78, 0.22);
+      font-size: 13.5px;
+      color: var(--cream);
+    }
+
+    .tip strong {
+      color: var(--gold);
+    }
+
+    .preview-label {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .demo-song {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+
+    .demo-song:last-child {
+      margin-bottom: 0;
+    }
+
+    .demo-art {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #3a2a20, #1f1712);
+      border: 1px solid var(--line2);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      flex: none;
+    }
+
+    .demo-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .demo-info b {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 2px;
+    }
+
+    .demo-info small {
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .demo-info small a {
+      text-decoration: none;
+      font-weight: 600;
+      white-space: nowrap;
+      padding: 2px 3px;
+    }
+
+    .demo-info small a.am {
+      color: var(--gold);
+      font-weight: 400;
+    }
+
+    .demo-info small a.sp {
+      color: var(--sp);
+    }
+
+    .demo-info small a.yt {
+      color: var(--yt);
+    }
+
+    details {
+      margin-top: 12px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--muted);
+      user-select: none;
+    }
+
+    textarea.code-box {
+      width: 100%;
+      min-height: 92px;
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--line2);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      resize: vertical;
+    }
+
+    footer {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--dim);
+    }
+
+    footer a {
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: #1ed760;
+      color: #0b1b10;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 99;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="badge">Android 手機專用安裝頁</div>
+      <h1>WhatsMusic · 耳熟能詳加 Spotify / YouTube 連結</h1>
+      <p class="subtitle">
+        在 <a href="https://songla.codegi.org/" target="_blank" rel="noopener" style="color:var(--gold)">songla.codegi.org</a>
+        的每題揭曉畫面與結算「這局的歌」清單中，自動加上 <strong>Spotify ↗</strong> 與 <strong>YouTube ↗</strong> 完整歌曲連結。
+      </p>
+    </header>
+
+    <section class="card">
+      <div class="preview-label">效果預覽（現在就可以點下去測試開啟 Spotify / YouTube App）</div>
+      <div class="demo-song">
+        <div class="demo-art">🎵</div>
+        <div class="demo-info">
+          <b>懸日</b>
+          <small>
+            田馥甄 · 2020 ·
+            <a class="am" href="https://music.apple.com/tw/song/1531554250" target="_blank" rel="noopener">Apple Music ↗</a> ·
+            <a class="sp" href="https://open.spotify.com/search/%E6%87%B8%E6%97%A5%20%E7%94%B0%E9%A6%A5%E7%94%84" target="_blank" rel="noopener noreferrer">Spotify ↗</a> ·
+            <a class="yt" href="https://www.youtube.com/results?search_query=%E6%87%B8%E6%97%A5%20%E7%94%B0%E9%A6%A5%E7%94%84" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+          </small>
+        </div>
+      </div>
+      <div class="demo-song">
+        <div class="demo-art">🎬</div>
+        <div class="demo-info">
+          <b>孤勇者</b>
+          <small>
+            出自動畫《英雄聯盟：雙城之戰》 · 陳奕迅 · 2021 ·
+            <a class="am" href="https://music.apple.com/tw/song/1596938779" target="_blank" rel="noopener">Apple Music ↗</a> ·
+            <a class="sp" href="https://open.spotify.com/search/%E5%AD%A4%E5%8B%87%E8%80%85%20%E9%99%B3%E5%A5%95%E8%BF%85" target="_blank" rel="noopener noreferrer">Spotify ↗</a> ·
+            <a class="yt" href="https://www.youtube.com/results?search_query=%E5%AD%A4%E5%8B%87%E8%80%85%20%E9%99%B3%E5%A5%95%E8%BF%85" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+          </small>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>方法一：Edge / Firefox + Tampermonkey</h2>
+        <span class="tag">最推薦 · 全自動</span>
+      </div>
+      <p class="desc">裝好一次後，每次在 Android 打開耳熟能詳都會自動加上連結，未來腳本更新也會自動同步。</p>
+      <div class="btn-row">
+        <a
+          class="btn btn-sp"
+          href="https://raw.githubusercontent.com/RedKFC/WhatsMusic/main/songla-spotify-youtube.user.js"
+          target="_blank"
+          rel="noopener"
+        >一鍵安裝腳本 (.user.js)</a>
+        <button class="btn btn-ghost" type="button" id="btn-copy-url">複製腳本網址</button>
+      </div>
+      <ol class="steps">
+        <li>在 Android 手機使用 <strong>Microsoft Edge</strong> 或 <strong>Firefox</strong>，從內建「擴充功能」安裝 <strong>Tampermonkey</strong>。</li>
+        <li>用該瀏覽器打開本頁，點上方綠色按鈕「<strong>一鍵安裝腳本 (.user.js)</strong>」，Tampermonkey 會自動跳出安裝畫面，點「安裝」即可。</li>
+        <li>如果沒有自動跳轉，可點「複製腳本網址」，進 Tampermonkey → 公用程式 →「從網址安裝」貼上即可。</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>方法二：Android Chrome 書籤小工具</h2>
+        <span class="tag alt">免裝新瀏覽器</span>
+      </div>
+      <p class="desc">繼續使用原本的 Android Chrome，不需安裝任何 App 或擴充功能。</p>
+      <div class="btn-row">
+        <button class="btn btn-accent" type="button" id="btn-copy-bm">一鍵複製書籤程式碼</button>
+      </div>
+      <ol class="steps">
+        <li>按上方「<strong>一鍵複製書籤程式碼</strong>」。</li>
+        <li>用 Chrome 打開 <a href="https://songla.codegi.org/" target="_blank" rel="noopener" style="color:var(--gold)">songla.codegi.org</a> → 右上角 <code>⋮</code> → 按星星加入書籤 → 立刻點下方「<strong>編輯</strong>」。</li>
+        <li>名稱改成 <strong>加Spotify</strong>，把「網址」整段清掉，貼上剛複製的程式碼並返回儲存。</li>
+        <li><strong>使用方式</strong>：停在猜歌頁面時，點最上方網址列輸入 <code>加Spotify</code>，點選下方出現的 <strong>★ 加Spotify</strong> 書籤即可（同一分頁接著玩下一局也會自動套用）。</li>
+      </ol>
+      <div class="tip">
+        <strong>Android Chrome 小提醒：</strong>不要從「書籤管理員」點它，必須停在 <code>songla.codegi.org</code> 頁面時，從<strong>網址列搜尋書籤名稱</strong>點擊才會執行。
+      </div>
+      <details>
+        <summary>檢視或手動複製書籤程式碼</summary>
+        <textarea class="code-box" id="bm-code" readonly></textarea>
+      </details>
+    </section>
+
+    <div class="btn-row" style="margin-top: 20px;">
+      <a class="btn btn-ghost" href="https://songla.codegi.org/" target="_blank" rel="noopener">
+        前往 耳熟能詳 (songla.codegi.org) ↗
+      </a>
+    </div>
+
+    <footer>
+      <a href="https://github.com/RedKFC/WhatsMusic" target="_blank" rel="noopener">GitHub · RedKFC/WhatsMusic</a>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">已複製 ✓</div>
+
+  <script>
+    const SCRIPT_URL = 'https://raw.githubusercontent.com/RedKFC/WhatsMusic/main/songla-spotify-youtube.user.js';
+    const BOOKMARKLET =
+      'javascript:(()=>{const C="sl-ext-links",S="sl-spotify-yt-style";if(!document.getElementById(S)){const s=document.createElement("style");s.id=S;s.textContent=".sl-ext-links{display:inline-block;white-space:nowrap;margin-top:2px}.sl-ext-links a{display:inline-block;padding:3px 5px;text-decoration:none;font-weight:600;margin-left:0!important}.sl-ext-links a.sl-sp{color:#1ed760!important}.sl-ext-links a.sl-yt{color:#ff6b6b!important}#rv-meta .sl-ext-links.sl-no-dot{margin-left:6px}";document.head.appendChild(s)}const art=el=>{let t="";for(const n of el.childNodes){if(n.nodeType===3)t+=n.textContent;else if(n.nodeType===1&&n.tagName!=="A"&&!n.classList.contains(C))t+=n.textContent}const p=t.split(/\\s*·\\s*/).map(x=>x.trim()).filter(x=>x&&!/^\\d{4}$/.test(x)),nw=p.filter(x=>!x.startsWith("出自"));return(nw.length?nw:p).join(" ").replace(/[、，,]+/g," ").replace(/\\s+/g," ").trim()};const add=(el,rawTitle,dot)=>{const t=(rawTitle||"").replace(/^《|》$/g,"").replace(/\\s+/g," ").trim();if(!el||!t)return;const a=art(el),q=a?t+" "+a:t,ex=el.querySelector("."+C);if(ex){if(ex.dataset.slQuery===q)return;ex.remove()}const e=encodeURIComponent(q),w=document.createElement("span");w.className=dot?C:C+" sl-no-dot";w.dataset.slQuery=q;if(dot)w.appendChild(document.createTextNode(" · "));const mk=(cls,href,txt)=>{const l=document.createElement("a");l.className=cls;l.href=href;l.target="_blank";l.rel="noopener noreferrer";l.textContent=txt;l.addEventListener("click",ev=>ev.stopPropagation());return l};w.appendChild(mk("sl-sp","https://open.spotify.com/search/"+e,"Spotify ↗"));w.appendChild(document.createTextNode(" · "));w.appendChild(mk("sl-yt","https://www.youtube.com/results?search_query="+e,"YouTube ↗"));el.appendChild(w)};const run=()=>{document.querySelectorAll("#res-list li.song").forEach(li=>{const b=li.querySelector(".info b"),sm=li.querySelector(".info small");if(b&&sm)add(sm,b.textContent,true)});const rt=document.getElementById("rv-title"),rm=document.getElementById("rv-meta");if(rt&&rm)add(rm,rt.textContent,!!rm.querySelector("a:not(."+C+" a)"))};run();if(!window.__slSpYtObs){let f=0;window.__slSpYtObs=new MutationObserver(()=>{if(f)return;f=1;requestAnimationFrame(()=>{f=0;run()})});window.__slSpYtObs.observe(document.body,{childList:true,subtree:true,characterData:true})}})();';
+
+    const bmBox = document.getElementById('bm-code');
+    bmBox.value = BOOKMARKLET;
+
+    const toastEl = document.getElementById('toast');
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+    }
+
+    async function copyText(text, successMsg) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          showToast(successMsg);
+          return;
+        }
+      } catch (_) {}
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (_) {
+        showToast('請展開下方文字框手動複製');
+      }
+      ta.remove();
+    }
+
+    document.getElementById('btn-copy-bm').addEventListener('click', () => {
+      copyText(BOOKMARKLET, '已複製書籤程式碼 ✓');
+    });
+
+    document.getElementById('btn-copy-url').addEventListener('click', () => {
+      copyText(SCRIPT_URL, '已複製腳本網址 ✓');
+    });
+  </script>
+</body>
+</html>

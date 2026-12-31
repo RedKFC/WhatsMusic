@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "WhatsMusic - 耳熟能詳加上 Spotify / YouTube 連結",
+  "version": "1.0.1",
+  "description": "在 songla.codegi.org 的每題揭曉與最後「這局的歌」清單中加上 Spotify 與 YouTube 連結。",
+  "content_scripts": [
+    {
+      "matches": ["https://songla.codegi.org/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
